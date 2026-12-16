@@ -1,4 +1,8 @@
 # Change Log
+
+## Version 0.1.3
+- added hygeine, sleep, and hunger stat. Will add ways to maintain them in the next update
+
 ## Version 0.1.2
 - added a map to the game
 

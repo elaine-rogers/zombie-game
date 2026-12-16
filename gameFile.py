@@ -30,6 +30,7 @@ inventory = {}
 equippedArmor = {}
 health = 500
 hygiene = hunger = sleep = 100
+hygieneTick = hungerTick = sleepTick = 0
 days = 0
 hours = 6
 minutes = 0
@@ -90,6 +91,10 @@ def equipItem():
 def looting(lootTable):
     global inventory, minutes
     minutes += 3
+    hygieneTick +=3
+    hungerTick += 3
+    sleepTick += 3
+
     lootTable = [loot for loot in lootTable if loot]
     if len(lootTable) == 0:
             print("There is nothing to take")
@@ -482,7 +487,7 @@ def fightingMiniGame(difficulty, zombieGroup):
 #-------------------------------------------------------------------------------#
 class Location:
     def base():
-        global visitedBase, minutes
+        global visitedBase, minutes, hygieneTick, hungerTick, sleepTick
         if not visitedBase:
             print(f"{bcolors.OKBLUE}You are in a small cabin on the outskirts of town.{bcolors.ENDC}")
             visitedBase = True
@@ -496,6 +501,9 @@ class Location:
         if desination == "1":
             print(f"{bcolors.OKBLUE}You leave the base.{bcolors.ENDC}")
             minutes += 5
+            hygieneTick += 5
+            hungerTick += 5 
+            sleepTick += 5
             return "outsideBase"
         elif desination == "2":
             print(f"{bcolors.OKBLUE}You enter the kitchen.{bcolors.ENDC}")
@@ -512,7 +520,7 @@ class Location:
         return "base"
         
     def outsideBase():
-        global minutes 
+        global minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("easy", ZombieGroup("easy"))
         print(f"{bcolors.OKBLUE}You are outside the base.{bcolors.ENDC}")
@@ -523,19 +531,28 @@ class Location:
         if destination == "1":
             print(f"{bcolors.OKBLUE}You go back to the base.{bcolors.ENDC}")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "base"
         elif destination == "2":
             print(f"{bcolors.OKBLUE}You go to the Trailer Park.{bcolors.ENDC}")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "trailerPark"
         elif destination == "3":
             print(f"{bcolors.OKBLUE}You go to the park.{bcolors.ENDC}")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "park"
         return "outsideBase"
 
     def baseKitchen():
-        global inventory, lootedBaseKitchen, minutes
+        global inventory, lootedBaseKitchen, minutes, hygieneTick, hungerTick, sleepTick
         kitchen = []
         print(f"{bcolors.OKBLUE}You are in the kitchen.{bcolors.ENDC}")
         print("1. Go back to the hallway")
@@ -551,6 +568,9 @@ class Location:
                 lootedBaseKitchen = True
                 kitchen = [lootTable("kitchen"), lootTable("kitchen"), lootTable("kitchen")]
                 minutes += 3
+                hygieneTick += 3
+                hungerTick += 3
+                sleepTick += 3
             looting(kitchen)
             return "baseKitchen"
         elif desination == "3":
@@ -559,7 +579,7 @@ class Location:
         return "baseKitchen"
         
     def baseLivingRoom():
-        global inventory, lootedBaseLivingRoom, minutes
+        global inventory, lootedBaseLivingRoom, minutes, hygieneTick, hungerTick, sleepTick
         print(f"{bcolors.OKBLUE}You are in the living room.{bcolors.ENDC}")
         print("1. Go back to the hallway")
         print("2. Search the living room")
@@ -574,6 +594,9 @@ class Location:
                 lootedBaseLivingRoom = True
                 livingRoom = [lootTable("baseLivingRoom"), lootTable("baseLivingRoom")]
                 minutes += 3
+                hygieneTick += 3
+                hungerTick += 3
+                sleepTick += 3
             looting(livingRoom)
             return "baseLivingRoom"
         elif desination == "3":
@@ -582,7 +605,7 @@ class Location:
         return "baseLivingRoom"
         
     def baseBedroom():
-        global lootedBaseBedroom, minutes
+        global lootedBaseBedroom, minutes, hygieneTick, hungerTick, sleepTick
         print(f"{bcolors.OKBLUE}You are in the bedroom.{bcolors.ENDC}")
         print("1. Go back to the hallway")
         print("2. Search the bedroom")
@@ -597,6 +620,9 @@ class Location:
                 lootedBaseBedroom = True
                 bedroom = [lootTable("bedroom"), lootTable("bedroom"), lootTable("bedroom")]
                 minutes += 3
+                hygieneTick += 3 
+                hungerTick += 3
+                sleepTick += 3
             looting(bedroom)
             return "baseBedroom"
         elif desination == "3":
@@ -605,7 +631,7 @@ class Location:
         return "baseBedroom"
 
     def baseBathroom():
-        global lootedBaseBathroom, minutes
+        global lootedBaseBathroom, minutes, hygieneTick, hungerTick, sleepTick
         print(f"{bcolors.OKBLUE}You are in the bathroom.{bcolors.ENDC}")
         print("1. Go back to the hallway")
         print("2. Search the bathroom")
@@ -620,6 +646,9 @@ class Location:
                 lootedBaseBathroom = True
                 bathroom = [lootTable("bathroom"), lootTable("bathroom")]
                 minutes += 3
+                hygieneTick += 3
+                hungerTick += 3
+                sleepTick += 3
             looting(bathroom)
             return "baseBathroom"
         elif desination == "3":
@@ -628,7 +657,7 @@ class Location:
         return "baseBathroom"
 
     def park():
-        global minutes
+        global minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("easy", ZombieGroup("easy"))
         print(f"{bcolors.OKBLUE}You are in the park.{bcolors.ENDC}")
@@ -641,27 +670,42 @@ class Location:
         if desination == "1":
             print(f"{bcolors.OKBLUE}You go back to the base.{bcolors.ENDC}")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "base"
         elif desination == "2":
             print(f"{bcolors.OKBLUE}You go to the suburbs.{bcolors.ENDC}")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "suburbs"
         elif desination == "3":
             print(f"{bcolors.OKBLUE}You go to the playground.{bcolors.ENDC}")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "playground"
         elif desination == "4":
             print(f"{bcolors.OKBLUE}You go to the trails.{bcolors.ENDC}")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "trails"
         elif desination == "5":
             print(f"{bcolors.OKBLUE}You go to the pavilion.{bcolors.ENDC}")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "pavilion"
         return "park"
         
     def playground():
-        global inventory, lootedPlaygroundMonkeyGym, lootedPlaygroundSandbox, minutes
+        global inventory, lootedPlaygroundMonkeyGym, lootedPlaygroundSandbox, minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("easy", ZombieGroup("easy"))
         print(f"{bcolors.OKBLUE}You are in the playground.{bcolors.ENDC}")
@@ -672,6 +716,9 @@ class Location:
         if desination == "1":
             print(f"{bcolors.OKBLUE}You go back to the park.{bcolors.ENDC}")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "park"
         elif desination == "2":
             print(f"{bcolors.OKBLUE}You go to the Jungle Gym.{bcolors.ENDC}")
@@ -680,6 +727,9 @@ class Location:
                 monkeyGym = [lootTable("playgroundMonkeyGym"), lootTable("playgroundMonkeyGym")]
             looting(monkeyGym)
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "playground"
         elif desination == "3":
             print(f"{bcolors.OKBLUE}You go to the sandbox.{bcolors.ENDC}")
@@ -688,11 +738,14 @@ class Location:
                 sandbox = [lootTable("playgroundSandbox"), lootTable("playgroundSandbox")]
             looting(sandbox)
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "playground"
         return "playground"
 
     def trails():
-        global inventory, minutes
+        global inventory, minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("easy", ZombieGroup("easy"))
         print(f"{bcolors.OKBLUE}You are on the trails.{bcolors.ENDC}")
@@ -702,16 +755,19 @@ class Location:
         if desination == "1":
             print(f"{bcolors.OKBLUE}You go back to the park.{bcolors.ENDC}")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "park"
         elif desination == "2":
             print(f"{bcolors.OKBLUE}You find:{bcolors.ENDC}")
             looting([lootTable("trails"), lootTable("trails"), lootTable("trails")])
-            minutes += 15
+            minutes += 5
             return "trails"
         return "trails"
 
     def pavilion():
-        global minutes
+        global minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("easy", ZombieGroup("easy"))
         print(f"{bcolors.OKBLUE}You are in the pavilion.{bcolors.ENDC}")
@@ -722,11 +778,17 @@ class Location:
         if desination == "1":
             print(f"{bcolors.OKBLUE}You go back to the park.{bcolors.ENDC}")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "park"
         elif desination == "2":
             print(f"{bcolors.OKBLUE}You find:{bcolors.ENDC}")
             ([lootTable("trails"), lootTable("trails"), lootTable("trails")])
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "pavilion"
         elif desination == "3":
             print(f"{bcolors.FAIL} FINISH COOKING LATER {bcolors.ENDC}")
@@ -734,7 +796,7 @@ class Location:
         return "pavilion"
 
     def trailerPark():
-        global trailerCounter, minutes
+        global trailerCounter, minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("easy", ZombieGroup("easy"))
         print(f"{bcolors.OKBLUE}You are in the trailer park.{bcolors.ENDC}")
@@ -745,19 +807,28 @@ class Location:
         if desination == "1":
             print(f"{bcolors.OKBLUE}You go back to the base.{bcolors.ENDC}")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "base"
         elif desination == "2":
             print(f"{bcolors.OKBLUE}You go to the suburbs.{bcolors.ENDC}")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "suburbs"
         elif desination == "3":
             print(f"{bcolors.OKBLUE}You search a trailer.{bcolors.ENDC}")
             minutes += 5
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "trailerInside"
         return "trailerPark"
 
     def trailerInside():
-        global inventory, leftTrailer, lootedTrailerCabinets, lootedTrailerLoft, lootedTrailerBathroom, leftTrailer, minutes
+        global inventory, leftTrailer, lootedTrailerCabinets, lootedTrailerLoft, lootedTrailerBathroom, leftTrailer, minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("easy", ZombieGroup("easy"))
         if lootedTrailerCabinets and lootedTrailerLoft and lootedTrailerBathroom and leftTrailer:
@@ -780,6 +851,9 @@ class Location:
             if lootedTrailerCabinets and lootedTrailerLoft and lootedTrailerBathroom:
                 leftTrailer = True
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "trailerPark"
         elif desination == "2":
             print(f"{bcolors.OKBLUE}You search the cabinets.{bcolors.ENDC}")
@@ -787,6 +861,9 @@ class Location:
                 lootedTrailerCabinets = True
                 trailerCabinets = [lootTable("trailerInsideCabinets"), lootTable("trailerInsideCabinets"), lootTable("trailerInsideCabinets")]
                 minutes += 3
+                hygieneTick += 3 
+                hungerTick += 3
+                sleepTick += 3
             looting(trailerCabinets)
             return "trailerInside"
         elif desination == "3":
@@ -795,6 +872,9 @@ class Location:
                 lootedTrailerLoft = True
                 trailerBedroom = [lootTable("bedroom"), lootTable("bedroom"), lootTable("bedroom")]
                 minutes += 3
+                hygieneTick += 3
+                hungerTick += 3
+                sleepTick += 3
             looting(trailerBedroom)
             return "trailerInside"
         elif desination == "4":
@@ -803,12 +883,15 @@ class Location:
                 lootedTrailerBathroom = True
                 trailerBathroom = [lootTable("bathroom"), lootTable("bathroom"), lootTable("bathroom")]
                 minutes += 3
+                hygieneTick += 3
+                hungerTick += 3
+                sleepTick += 3
             looting(trailerBathroom)
             return "trailerInside"
         return "trailerInside"
 
     def suburbs():
-        global minutes
+        global minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("medium", ZombieGroup("medium"))
         print(f"{bcolors.OKBLUE}You are in the suburbs.{bcolors.ENDC}")
@@ -821,27 +904,42 @@ class Location:
         if desination == "1":
             print(f"{bcolors.OKBLUE}You go to the trailer park.{bcolors.ENDC}")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "trailerPark"
         elif desination == "2":
             print(f"{bcolors.OKBLUE}You go to the park.{bcolors.ENDC}")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "park"
         elif desination == "3":
             print(f"{bcolors.OKBLUE}You go to the hospital.{bcolors.ENDC}")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "hospital"
         elif desination == "4":
             print(f"{bcolors.OKBLUE}You go to the apartments.{bcolors.ENDC}")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "apartments"
         elif desination == "5":
             print(f"{bcolors.OKBLUE}You search a house.{bcolors.ENDC}")
             minutes += 5
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "suburbsInside"
         return "suburbs"
 
     def suburbsInside():
-        global lootedSuburbsKitchen, lootedSuburbsLivingRoom, lootedSuburbsMasterBedroom, lootedSuburbsBedroom, lootedSuburbsBathroom, leftSuburbs, suburbsBedroomCounter, suburbsBathroomCounter, minutes
+        global lootedSuburbsKitchen, lootedSuburbsLivingRoom, lootedSuburbsMasterBedroom, lootedSuburbsBedroom, lootedSuburbsBathroom, leftSuburbs, suburbsBedroomCounter, suburbsBathroomCounter, minutes, hygieneTick, hungerTick, sleepTick
         if(lootedSuburbsKitchen and lootedSuburbsLivingRoom and lootedSuburbsMasterBedroom and lootedSuburbsBedroom and lootedSuburbsBathroom and leftSuburbs):
             suburbsCounter += 1
             lootedSuburbsKitchen = False
@@ -869,6 +967,9 @@ class Location:
             if lootedSuburbsKitchen and lootedSuburbsLivingRoom and lootedSuburbsBedroom and lootedSuburbsBathroom:
                 leftSuburbs = True
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "suburbs"
         elif desination == "2":
             print(f"{bcolors.OKBLUE}You search the kitchen.{bcolors.ENDC}")
@@ -885,7 +986,7 @@ class Location:
         return "suburbsInside"
         
     def suburbsKitchen():
-        global inventory, minutes
+        global inventory, minutes, hygieneTick, hungerTick, sleepTick
         if lootedSuburbsKitchen == False:
             if random.random() < 0.1:
                 fightingMiniGame("medium", ZombieGroup("medium"))
@@ -903,6 +1004,9 @@ class Location:
                 lootedSuburbsKitchen = True
                 suburbsKitchen = [lootTable("kitchen"), lootTable("kitchen"), lootTable("kitchen")]
                 minutes += 3
+                hygieneTick += 3 
+                hungerTick += 3
+                sleepTick += 3
             looting(suburbsKitchen)
             return "suburbsKitchen"
         elif desination == "3":
@@ -911,7 +1015,7 @@ class Location:
         return "suburbsKitchen"
 
     def suburbsLivingRoom():
-        global inventory, minutes
+        global inventory, minutes, hygieneTick, hungerTick, sleepTick
         if lootedSuburbsLivingRoom == False:
             if random.random() < 0.1:
                 fightingMiniGame("medium", ZombieGroup("medium"))
@@ -929,6 +1033,9 @@ class Location:
                 lootedSuburbsLivingRoom = True
                 suburbsLivingRoom = [lootTable("baseLivingRoom"), lootTable("baseLivingRoom")]
                 minutes += 3
+                hygieneTick += 3 
+                hungerTick += 3
+                sleepTick += 3
             looting(suburbsLivingRoom)
             return "suburbsLivingRoom"
         elif desination == "3":
@@ -937,7 +1044,7 @@ class Location:
         return "suburbsLivingRoom"
 
     def suburbsBedroom():
-        global inventory, minutes
+        global inventory, minutes, hygieneTick, hungerTick, sleepTick
         if lootedSuburbsBedroom == False:
             if random.random() < 0.1:
                 fightingMiniGame("medium", ZombieGroup("medium"))
@@ -962,6 +1069,9 @@ class Location:
                 lootedSuburbsMasterBedroom = True
                 suburbsMasterBedroom = [lootTable("bedroom"), lootTable("bedroom"), lootTable("bedroom")]
                 minutes += 3
+                hygieneTick += 3
+                hungerTick += 3
+                sleepTick += 3
             looting(suburbsMasterBedroom)
             return "suburbsBedroom"
         elif desination >= "3":
@@ -972,6 +1082,9 @@ class Location:
                     if lootedBedroomCounter[index] < 1:
                         suburbsBedroom = [lootTable("bedroom"), lootTable("bedroom"), lootTable("bedroom")]
                         minutes += 3
+                        hygieneTick += 3 
+                        hungerTick += 3
+                        sleepTick += 3
                 increments = looting(suburbsBedroom)
                 if increments != 1:
                     lootedBedroomCounter[index] += 1
@@ -980,7 +1093,7 @@ class Location:
         return "suburbsBedroom"
 
     def suburbsBathroom():
-        global inventory, suburbsBathroomIndex, minutes
+        global inventory, suburbsBathroomIndex, minutes, hygieneTick, hungerTick, sleepTick
         if lootedSuburbsBathroom == False:
             if random.random() < 0.1:
                 fightingMiniGame("medium", ZombieGroup("medium"))
@@ -1006,6 +1119,9 @@ class Location:
                     if lootedBathroomCounter[index] < 1:
                         bathroom = [lootTable("bathroom"), lootTable("bathroom"), lootTable("bathroom")]
                         minutes += 3
+                        hygieneTick += 3 
+                        hungerTick += 3
+                        sleepTick += 3
                 if looting(bathroom) != "You take nothing.":
                     lootedBathroomCounter[index] += 1
                     return "suburbsBathroom"
@@ -1015,7 +1131,7 @@ class Location:
         return "suburbsBathroom"
 
     def hospital():
-        global minutes
+        global minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("medium", ZombieGroup("medium"))
         print("You are in front of the hospital.")
@@ -1026,20 +1142,29 @@ class Location:
         if desination == "1":
             print("You go to the Suburbs")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "suburbs"
         elif desination == "2":
             print("You go to the Police Station")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "policeStation"
         elif desination == "3":
             print("You go inside the Hospital")
             minutes += 5
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "hospitalReception"
         else:
             return "hospital"
         
     def hospitalReception():
-        global inventory, lootedHospitalReceptionRooom, minutes
+        global inventory, lootedHospitalReceptionRooom, minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("medium", ZombieGroup("medium"))
         print("You are in the Hospital Reception Office.")
@@ -1051,6 +1176,9 @@ class Location:
         if desination == "1":
             print("You leave the hospital.")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "hospital"
         if desination == "2":
             print("You enter a Medical Room.")
@@ -1063,12 +1191,15 @@ class Location:
                 reception = [lootTable("reception"), lootTable("reception"), lootTable("reception")]
                 lootedHospitalReceptionRooom = True
                 minutes += 3
+                hygieneTick += 3
+                hungerTick += 3
+                sleepTick += 3
             looting(reception)
             return "hospitalReception"
         return "hospitalReception"
 
     def medicalRoom():
-        global inventory, minutes
+        global inventory, minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
                 fightingMiniGame("medium", ZombieGroup("medium"))
         print("You are in a Medical Room.")
@@ -1081,11 +1212,14 @@ class Location:
         if desination == "2":
             looting([lootTable("medicalRoom"), lootTable("medicalRoom"), lootTable("medicalRoom")])
             minutes += 3
+            hygieneTick += 3
+            hungerTick += 3
+            sleepTick += 3
             return "medicalRoom"
         return "medicalRoom"
 
     def breakRoom():
-        global inventory, lootedHospitalBreakRoom, minutes
+        global inventory, lootedHospitalBreakRoom, minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
                 fightingMiniGame("medium", ZombieGroup("medium"))
         print("You are in the Break Room.")
@@ -1099,12 +1233,15 @@ class Location:
             if lootedHospitalBreakRoom == False:
                 breakRoom = [lootTable("breakRoom"), lootTable("breakRoom"), lootTable("breakRoom")]
                 minutes += 3
+                hygieneTick += 3
+                hungerTick += 3
+                sleepTick += 3
             looting(breakRoom)
             return "breakRoom"
         return "breakRoom"
 
     def apartments(): 
-        global minutes
+        global minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
                 fightingMiniGame("medium", ZombieGroup("medium"))
         print("You are in front of the Apartments.")
@@ -1115,17 +1252,26 @@ class Location:
         if desination == "1":
             print("You go to the Suburbs")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "suburbs"
         if desination == "2":
             print("You go to the Police Station.")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "policeStation"
         if desination == "3":
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "apartmentsInside"
         
     def apartmentsInside():
-        global inventory, minutes
+        global inventory, minutes, hygieneTick, hungerTick, sleepTick
         print("You are inside the Apartment Complex.")
         print("1. Leave the Apartment Complex")
         print("2. Search an Apartment")
@@ -1133,16 +1279,22 @@ class Location:
         if desination == "1":
             print("You leave the Apartment Complex.")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "apartments"
         if desination == "2":
             print("You search an Apartment.")
             looting([lootTable("apartment"), lootTable("apartment"), lootTable("apartment")])
             minutes += 10
+            hygieneTick += 10
+            hungerTick += 10
+            sleepTick += 10
             return "apartmentsInside"
         return "apartmentsInside"
 
     def policeStation():
-        global minutes
+        global minutes, hygieneTick, hungerTick, sleepTick
         print("You are in front of the Police Station.")
         print("1. Go to the Hospital")
         print("2. Go to the Apartments")
@@ -1151,18 +1303,27 @@ class Location:
         if desination == "1":
             print("You go to the Hospital.")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "hospital"
         if desination == "2":
             print("You go to the Apartments.")
             minutes += 15
+            hygieneTick += 15 
+            hungerTick += 15
+            sleepTick += 15
             return "apartments"
         if desination == "3":
             print("You go inside the Police Station.")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "policeStationInside"
 
     def policeStationInside():
-        global minutes
+        global minutes, hygieneTick, hungerTick, sleepTick
         print("You are in the Police Station Reception Office")
         print("1. Leave the Police Station")
         print("2. Go to the Locker Room")
@@ -1171,6 +1332,9 @@ class Location:
         if desination == "1":
             print("You leave the Police Station.")
             minutes += 5
+            hygieneTick += 5 
+            hungerTick += 5
+            sleepTick += 5
             return "policeStation"
         if desination == "2":
             print("You go to the Locker Room.")
@@ -1180,7 +1344,7 @@ class Location:
             return "policeArmory"
 
     def policeLockerRoom():
-        global inventory, lootedPoliceLockerRoom, minutes
+        global inventory, lootedPoliceLockerRoom, minutes, hygieneTick, hungerTick, sleepTick
         print("You are in the Locker Room.")
         print("1. Leave the Locker Room")
         print("2. Search the Locker Room")
@@ -1194,11 +1358,14 @@ class Location:
                 lootedPoliceLockerRoom = True
             looting(lockerRoom)
             minutes += 3
+            hygieneTick += 3
+            hungerTick += 3
+            sleepTick += 3
             return "policeLockerRoom"
         return "policeLockerRoom"
 
     def policeArmory():
-        global inventory, minutes
+        global inventory, minutes, hygieneTick, hungerTick, sleepTick
         print("You are in the Armory.")
         print("1. Leave the Armory")
         print("2. Search the Armory")
@@ -1209,6 +1376,9 @@ class Location:
         if desination == "2":
             looting([lootTable("policeArmory"), lootTable("policeArmory"), lootTable("policeArmory")])
             minutes += 3
+            hygieneTick += 3 
+            hungerTick += 3
+            sleepTick += 3
             return "policeArmory"
         return "policeArmory"
 
@@ -1223,7 +1393,7 @@ class Location:
 #                               Main Game Loop                                  #
 #-------------------------------------------------------------------------------#
 def main():
-    global equippedWeapon, equippedArmor, inventory, days, hours, minutes
+    global equippedWeapon, equippedArmor, inventory, days, hours, minutes, hygiene, hygieneTick, sleep, sleepTick, hunger, hungerTick
     location = "base"
     #equippedWeapon = Item("DEBUG WEAPON", 2, 9999, "Slash", 0)
     print(f"{bcolors.OKBLUE}It's the zombie apocalypse, you are low on food. You will need to venture outside soon.{bcolors.ENDC}")    
@@ -1241,6 +1411,69 @@ def main():
             print(f"Time is: {(hours) % 12}:0{minutes}")
         else:
             print(f"Time is: {(hours) % 12}:{minutes}")
+
+        if hygieneTick >= 15 and hygiene > -100:
+            #every 15 minutes hygiene ticks down by 1, every 24 hours the stat goes down by 100
+            hygiene -= math.floor(hygieneTick / 15)
+            hygieneTick = hygieneTick % 15
+        if sleepTick >= 10 and sleep > -100:
+            #every 10 minutes sleep ticks down by 1, every 16 hours the stat goes down by 100
+            sleep -= math.floor(sleepTick / 10)
+            sleepTick = sleepTick % 15
+        if hungerTick >= 5 and hunger > -100:
+            #every 5 minutes sleep ticks down by 1, every 8 hours the stat goes down by 100
+            hunger -= math.floor(hungerTick / 5)
+            hungerTick = hungerTick % 5
+
+        if hygiene >= 75:
+            print("You are pristine")
+        elif hygiene >= 50:
+            print("You are clean")
+        elif hygiene >= 25:
+            print("You are somewhat clean")
+        elif hygiene >= -25:
+            print("You are neither clean or unclean")
+        elif hygiene >= -50:
+            print("You are unclean")
+        elif hygiene >= -75:
+            print("You are dirty")
+        else:
+            print("You are filthy")
+
+        if sleep >= 75:
+            print("You are wide awake")
+        elif sleep >= 50:
+            print("You are alert")
+        elif sleep >= 25:
+            print("You are not tired")
+        elif sleep >= -25:
+            print("You are neither tired or untired")
+        elif sleep >= -50:
+            print("You are tired")
+        elif sleep >= -75:
+            print("You are exhausted")
+        else:
+            print("You are about to pass out")
+
+        if hunger >= 75:
+            print("You are full")
+        elif hunger >= 50:
+            print("You are well fed")
+        elif hunger >= 25:
+            print("You are not hungery")
+        elif hunger >= -25:
+            print("You are neither hungery or not hungery")
+        elif hunger >= -50:
+            print("You are hungery")
+        elif hunger >= -75:
+            print("You are ravenous")
+        else:
+            print("You are starving")
+
+        print(f"hygiene: {hygiene}")
+        print(f"sleep: {sleep}")
+        print(f"hunger: {hunger}")
+        
         print(f"Days survived: {days}")
         print("   \U0001F683    \U0001F3E5")
         print("  /  \\  /  \\")
