@@ -31,7 +31,7 @@ equippedArmor = {}
 health = 500
 hygiene = hunger = 100
 sleep = -50
-hygieneTick = hungerTick = sleepTick = 0
+hygieneTick = hungerTick = sleepTick = healthTick = 0
 days = 0
 hours = 6
 minutes = 0
@@ -831,7 +831,7 @@ class Location:
         return "trailerPark"
 
     def trailerInside():
-        global inventory, leftTrailer, lootedTrailerCabinets, lootedTrailerLoft, lootedTrailerBathroom, leftTrailer, minutes, hygieneTick, hungerTick, sleepTick
+        global inventory, leftTrailer, lootedTrailerCabinets, lootedTrailerLoft, lootedTrailerBathroom, leftTrailer, trailerCounter, minutes, hygieneTick, hungerTick, sleepTick
         if random.random() < 0.1:
             fightingMiniGame("easy", ZombieGroup("easy"))
         if lootedTrailerCabinets and lootedTrailerLoft and lootedTrailerBathroom and leftTrailer:
@@ -1500,10 +1500,13 @@ def main():
 
         if hunger >= 75:
             print("You are full")
+            healthTick += 10
         elif hunger >= 50:
             print("You are well fed")
+            healthTick += 5
         elif hunger >= 25:
             print("You are not hungery")
+            healthTick += 1
         elif hunger >= -25:
             print("You are neither hungery or not hungery")
         elif hunger >= -50:
@@ -1523,7 +1526,7 @@ def main():
         print("\U0001F3E0    \U0001F3D8     \U0001F3E4")
         print("  \\  /  \\  /")
         print("   \U0001F332    \U0001F3E2")
-        command = input(f"{bcolors.WARNING}Enter a command (q to quit, i for inventory, e to equip item, h to eat, enter to continue):{bcolors.ENDC}").strip()
+        command = input(f"{bcolors.WARNING}Enter a command (q to quit, i for inventory, e to equip item, r to eat, enter to continue):{bcolors.ENDC}").strip()
         if command == "q" or command == "quit":
             break
         if command == "i" or command == "inventory":
@@ -1540,7 +1543,7 @@ def main():
             for i, item in enumerate(inventory):
                 print(f"{i+1}. {item}")
             equipItem()
-        if command == "e" or command == "eat":
+        if command == "r" or command == "eat":
             for item in inventory:
                 if inventory[item].satiation > 0:
                     print(f"{item}: {inventory[item].quantity}")
