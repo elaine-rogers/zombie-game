@@ -88,19 +88,6 @@ def equipItem():
         else:
             print(f"You cannot equip {inventory[itemKey].name}")
 
-def eatItem():
-    global inventory, hunger
-    foodList = []
-    itemIndex = int(input("Which item do you want to eat?")) - 1
-    for item in inventory:
-        if(inventory[item].satiation > 0):
-            foodList.append(inventory[item])
-    if hunger + foodList[itemIndex].satiation <= 100:
-        hunger += foodList[itemIndex].satiation
-        removeInventory(foodList[itemIndex], 1)
-    else:
-        print("You are too full to eat.")
-
 #loots the location and adds it to the inventory
 def looting(lootTable):
     global inventory, minutes, hygieneTick, hungerTick, sleepTick
@@ -1429,6 +1416,19 @@ def sleeping():
         if sleep > 0:
             if random.random() < 0.025:
                 break
+
+def eatItem():
+    global inventory, hunger
+    foodList = []
+    itemIndex = int(input("Which item do you want to eat?")) - 1
+    for item in inventory:
+        if(inventory[item].satiation > 0):
+            foodList.append(inventory[item])
+    if hunger + foodList[itemIndex].satiation <= 100:
+        hunger += foodList[itemIndex].satiation
+        removeInventory(foodList[itemIndex], 1)
+    else:
+        print("You are too full to eat.")
 
 #-------------------------------------------------------------------------------#
 #                               Main Game Loop                                  #
