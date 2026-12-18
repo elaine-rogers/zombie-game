@@ -1,5 +1,8 @@
 # Change Log
 
+## Version 0.2.1 
+- added showering, sleeping, and eating to the game.
+
 ## Version 0.2
 - added hygeine, sleep, and hunger stat. Will add ways to maintain them in the next update
 

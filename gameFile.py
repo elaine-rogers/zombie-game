@@ -29,7 +29,8 @@ suburbsBathroomCounter = random.randint(1, 3)
 inventory = {}
 equippedArmor = {}
 health = 500
-hygiene = hunger = sleep = 100
+hygiene = hunger = 100
+sleep = -50
 hygieneTick = hungerTick = sleepTick = 0
 days = 0
 hours = 6
@@ -61,11 +62,11 @@ def putInventory(item, quant):
 
 #remove something from the inventory
 def removeInventory(item, quant): 
-        global inventory
-        if inventory[item.name].quantity <= quant:
-             inventory.pop(item)
-        else:
-            inventory[item.name].quantity -= quant
+    global inventory
+    if inventory[item.name].quantity <= quant:
+            inventory.pop(item.name)
+    else:
+        inventory[item.name].quantity -= quant
 
 #equips something from the inventory onto the player
 def equipItem():
@@ -87,9 +88,22 @@ def equipItem():
         else:
             print(f"You cannot equip {inventory[itemKey].name}")
 
+def eatItem():
+    global inventory, hunger
+    foodList = []
+    itemIndex = int(input("Which item do you want to eat?")) - 1
+    for item in inventory:
+        if(inventory[item].satiation > 0):
+            foodList.append(inventory[item])
+    if hunger + foodList[itemIndex].satiation <= 100:
+        hunger += foodList[itemIndex].satiation
+        removeInventory(foodList[itemIndex], 1)
+    else:
+        print("You are too full to eat.")
+
 #loots the location and adds it to the inventory
 def looting(lootTable):
-    global inventory, minutes
+    global inventory, minutes, hygieneTick, hungerTick, sleepTick
     minutes += 3
     hygieneTick +=3
     hungerTick += 3
@@ -127,128 +141,130 @@ def looting(lootTable):
 #-------------------------------------------------------------------------------#
 
 class Item:
-    def __init__(self, name, itemType, damage, damageType, protection):
+    def __init__(self, name, itemType, damageType, damage, protection, satiation, healType):
         self.name = name
         self.type = itemType
-        self.damage = damage
         self.damageType = damageType
+        self.damage = damage
         self.protection = protection
+        self.satiation = satiation
+        self.healType = healType 
         self.quantity = 1
 
 #name, item type, damage, damage type, protection
 def lootFood(randNum):
     if randNum < 0.5:
-        return Item("Canned Food", "Food", "None", 0, 0)
+        return Item("Canned Food", "Food", "None", 0, 0, 20, "None")
     if randNum < 0.8:
-        return Item("Bread", "Food", "None", 0, 0)
+        return Item("Bread", "Food", "None", 0, 0, 40, "None")
     if randNum < 0.9:
-        return Item("Meat", "Food", "None", 0, 0)
-    return Item("Cake", "Food", "None", 0, 0)
+        return Item("Meat", "Food", "None", 0, 0, 60, "None")
+    return Item("Cake", "Food", "None", 0, 0, 100, "None")
         
 #loot for class Kitchen Utensil 2 means weapons
 def lootKitchenUtensil(randNum):
     if randNum < 0.5:
-        return Item("Rolling Pin", "Weapon", "Blunt", 5, 0)
+        return Item("Rolling Pin", "Weapon", "Blunt", 5, 0, 0, "None")
     if randNum < 0.8:
-        return Item("Pan", "Weapon", "Blunt", 10, 0)
+        return Item("Pan", "Weapon", "Blunt", 10, 0, 0, "None")
     if randNum < 0.9:
-        return Item("Knife", "Weapon", "Slash", 20, 0)
-    return Item("Pipe Wrench", "Weapon", "Blunt", 30, 0)
+        return Item("Knife", "Weapon", "Slash", 20, 0, 0, "None")
+    return Item("Pipe Wrench", "Weapon", "Blunt", 30, 0, 0, "None")
     
 #loot for class Electronics. 3 means electronics
 def lootElectronics(randNum):
     if randNum < 0.5:
-        return Item("Radio", "Electronics", "None", 0, 0)
+        return Item("Radio", "Electronics", "None", 0, 0, 0, "None")
     if randNum < 0.8:
-        return Item("Laptop", "Electronics", "None", 0, 0)
-    return Item("Phone", "Electronics", "None", 0, 0)
+        return Item("Laptop", "Electronics", "None", 0, 0, 0, "None")
+    return Item("Phone", "Electronics", "None", 0, 0, 0, "None")
 
 #loot for class sheets. 4 means sheets
 def lootSheets(randNum):
     if randNum < 0.7:
-        return Item("Pillow", "Sheets", "None", 0, 0)
-    return Item("Blanket", "Sheets", "None", 0, 0)
+        return Item("Pillow", "Sheets", "None", 0, 0, 0, "None")
+    return Item("Blanket", "Sheets", "None", 0, 0, 0, "None")
 
 #loot for class cleaning supplies. 5 means cleaning supplies
 def lootCleaningSupplies(randNum):
     if randNum < 0.5:
-        return Item("Soap", "Cleaning Supplies", "None", 0, 0)
+        return Item("Soap", "Cleaning Supplies", "None", 0, 0, 0, "None")
     if randNum < 0.8:
-        return Item("Cleaning Spray", "None", "Cleaning Supplies", 0, 0)
-    return Item("Bleach", "Cleaning Supplies", "None", 0, 0)
+        return Item("Cleaning Spray", "None", "Cleaning Supplies", 0, 0, 0, "None")
+    return Item("Bleach", "Cleaning Supplies", "None", 0, 0, 0, "None")
 
 #loot for class medical supplies. 6 means medical supplies
 def lootMedicalSupplies(randNum):
     if randNum < 0.8:
-        return Item("Bandages", "Medical Supplies", "None", 0, 0)
+        return Item("Bandages", "Medical Supplies", "None", 0, 0, 0, "Bleed")
     if randNum < 0.5:
-        return Item("Painkillers", "Medical Supplies", "None", 0, 0)
-    return Item("Antibiotics", "Medical Supplies", "None", 0, 0)
+        return Item("Painkillers", "Medical Supplies", "None", 0, 0, 0, "Pain")
+    return Item("Antibiotics", "Medical Supplies", "None", 0, 0, 0, "Infection")
 
 #loot for class weapons. 2 means weapons
 def lootWeapons(randNum):
     if randNum < 0.5:
-        return Item("Baseball Bat", "Weapon", "Blunt", 25, 0)
+        return Item("Baseball Bat", "Weapon", "Blunt", 25, 0, 0, "None")
     if randNum < 0.8:
-        return Item("Crowbar", "Weapon", "Blunt", 35, 0)
-    return Item("Machete", "Weapon", "Slash", 50, 0)
+        return Item("Crowbar", "Weapon", "Blunt", 35, 0, 0, "None")
+    return Item("Machete", "Weapon", "Slash", 50, 0, 0, "None")
 
 #loot for class shovels. Offshoot of weapons
 def lootShovels(randNum):
     if randNum < 0.5:
-        return Item("Spade", "Weapon", "Slash", 10, 0)
+        return Item("Spade", "Weapon", "Slash", 10, 0, 0, "None")
     if randNum < 0.8:
-        return Item("Garden Shovel", "Weapon", "Blunt", 20, 0)
-    return Item("Snow Shovel", "Weapon", "Blunt", 20, 0)
+        return Item("Garden Shovel", "Weapon", "Blunt", 20, 0, 0, "None")
+    return Item("Snow Shovel", "Weapon", "Blunt", 20, 0, 0, "None")
 
 #loot for toys. 8 means toys
 def lootToys(randNum):
     if randNum < 0.3:
-        return Item("Doll", "Toy", "None", 0, 0)
+        return Item("Doll", "Toy", "None", 0, 0, 0, "None")
     if randNum < 0.5:
-        return Item("Toy Car", "Toy", "None", 0, 0)
+        return Item("Toy Car", "Toy", "None", 0, 0, 0, "None")
     if randNum < 0.8:
-        return Item("Rubiks Cube", "Toy", "None", 0, 0)
-    return Item("Baseball Bat", "Weapon", "Blunt", 25, 0)
+        return Item("Rubiks Cube", "Toy", "None", 0, 0, 0, "None")
+    return Item("Baseball Bat", "Weapon", "Blunt", 25, 0, 0, "None")
 
 #loot for backpacks. 9 means backpacks
 def lootBackpacks(randNum):
     if randNum < 0.5:
-        return Item("School Backpack", "Backpack", "None", 0, 0)
+        return Item("School Backpack", "Backpack", "None", 0, 0, 0, "None")
     if randNum < 0.8:
-        return Item("Hiking Backpack", "Backpack", "None", 0, 0)
-    return Item("Duffle Bag", "Backpack", "None", 0, 0)
+        return Item("Hiking Backpack", "Backpack", "None", 0, 0, 0, "None")
+    return Item("Duffle Bag", "Backpack", "None", 0, 0, 0, "None")
 
 #loot for stationary. 10 means stationary
 def lootStationary(randNum):
     if randNum < 0.6:
-        return Item("Notebook", "Stationary", "None", 0, 0)
+        return Item("Notebook", "Stationary", "None", 0, 0, 0, "None")
     if randNum < 0.7:
-        return Item("Pencil", "Stationary", "None", 0, 0)
+        return Item("Pencil", "Stationary", "None", 0, 0, 0, "None")
     if randNum < 0.8:
-        return Item("Black Pen", "Stationary", "None", 0, 0)
+        return Item("Black Pen", "Stationary", "None", 0, 0, 0, "None")
     if randNum < 0.9:
-        return Item("Blue Pen", "Stationary", "None", 0, 0)
-    return Item("Red Pen", "Stationary", "None", 0, 0)
+        return Item("Blue Pen", "Stationary", "None", 0, 0, 0, "None")
+    return Item("Red Pen", "Stationary", "None", 0, 0, 0, "None")
 
 #loot for guns. Subsection of weapons
 def lootGuns(randNum):
     if randNum < 0.7:
-        return Item("Pistol", "Weapon", "Shot", 60, 0)
+        return Item("Pistol", "Weapon", "Shot", 60, 0, 0, "None")
     if randNum < 0.9:
-        return Item("Rifle", "Weapon", "Shot", 90, 0)
-    return Item("Shotgun", "Weapon", "Shot", 120, 0)
+        return Item("Rifle", "Weapon", "Shot", 90, 0, 0, "None")
+    return Item("Shotgun", "Weapon", "Shot", 120, 0, 0, "None")
 
 def lootArmor(randNum):
     if randNum < 0.2:
-        return Item("Shin and Knee Gaurds", "Armor", "None", 0, 10)
+        return Item("Shin and Knee Gaurds", "Armor", "None", 0, 10, 0, "None")
     if randNum < 0.4:
-        return Item("Arm Gaurds", "Armor", "None", 0, 10)
+        return Item("Arm Gaurds", "Armor", "None", 0, 10, 0, "None")
     if randNum < 0.6:
-        return Item("Bullet Proof Vest", "Armor", "None", 0, 30)
+        return Item("Bullet Proof Vest", "Armor", "None", 0, 30, 0, "None")
     if randNum < 0.8:
-        return Item("Riot Helmet", "Armor", "None", 0, 20)
-    return Item("Riot Shield", "Armor", "None", 0, 20)      
+        return Item("Riot Helmet", "Armor", "None", 0, 20, 0, "None")
+    return Item("Riot Shield", "Armor", "None", 0, 2, 0, "None")      
             
 #Loot table for different areas
 def lootTable(area):
@@ -626,7 +642,7 @@ class Location:
             looting(bedroom)
             return "baseBedroom"
         elif desination == "3":
-            print(f"{bcolors.FAIL} FINISH SLEEP LATER {bcolors.ENDC}")
+            sleeping()
             return "baseBedroom"
         return "baseBedroom"
 
@@ -652,7 +668,7 @@ class Location:
             looting(bathroom)
             return "baseBathroom"
         elif desination == "3":
-            print(f"{bcolors.FAIL} FINISH SHOWERING LATER {bcolors.ENDC}")
+            showering()
             return "baseBathroom"
         return "baseBathroom"
 
@@ -1089,7 +1105,7 @@ class Location:
                 if increments != 1:
                     lootedBedroomCounter[index] += 1
             elif index == suburbsBedroomCounter:
-                print(f"{bcolors.FAIL} FINISH SLEEPING LATER {bcolors.ENDC}")
+                sleeping()
         return "suburbsBedroom"
 
     def suburbsBathroom():
@@ -1126,7 +1142,7 @@ class Location:
                     lootedBathroomCounter[index] += 1
                     return "suburbsBathroom"
             elif index == suburbsBathroomCounter:
-                print(f"{bcolors.FAIL} FINISH SHOWERING LATER {bcolors.ENDC}")
+                showering()
                 return "suburbsBathroom"
         return "suburbsBathroom"
 
@@ -1390,27 +1406,54 @@ class Location:
         return "debug"
 
 #-------------------------------------------------------------------------------#
+#                               Maintaining Needs                               #
+#-------------------------------------------------------------------------------#
+def showering():
+    global minutes, hygiene
+    print(f"{bcolors.OKBLUE}You enter the shower{bcolors.ENDC}")
+    while True:
+        minutes += 15
+        if hygiene < 100:
+            hygiene += 50
+        command = input(f"{bcolors.WARNING}Enter q to stop showering:{bcolors.ENDC}").strip()
+        if command == "q":
+            break
+
+def sleeping():
+    global minutes, sleep
+    print("You go to sleep")
+    while True:
+        minutes += 5
+        if sleep < 100:
+            sleep += 1
+        if sleep > 0:
+            if random.random() < 0.025:
+                break
+
+#-------------------------------------------------------------------------------#
 #                               Main Game Loop                                  #
 #-------------------------------------------------------------------------------#
 def main():
     global equippedWeapon, equippedArmor, inventory, days, hours, minutes, hygiene, hygieneTick, sleep, sleepTick, hunger, hungerTick
     location = "base"
+    twelveHourClock = "AM"
     #equippedWeapon = Item("DEBUG WEAPON", 2, 9999, "Slash", 0)
     print(f"{bcolors.OKBLUE}It's the zombie apocalypse, you are low on food. You will need to venture outside soon.{bcolors.ENDC}")    
     while True:
         if health <= 0:
             print("You die")
             break
-        if hours >= 24:
-            hours = hours % 24
-            days += 1
         if minutes >= 60:
-            minutes = minutes % 60
-            hours += 1
+            hours += minutes // 60  
+            minutes = minutes % 60 
+        if hours >= 24:
+            days += hours // 24 
+            hours = hours % 24 
+
         if minutes < 10:
-            print(f"Time is: {(hours) % 12}:0{minutes}")
+            print(f"Time is: {hours}:0{minutes}")
         else:
-            print(f"Time is: {(hours) % 12}:{minutes}")
+            print(f"Time is: {hours}:{minutes}")
 
         if hygieneTick >= 15 and hygiene > -100:
             #every 15 minutes hygiene ticks down by 1, every 24 hours the stat goes down by 100
@@ -1480,7 +1523,7 @@ def main():
         print("\U0001F3E0    \U0001F3D8     \U0001F3E4")
         print("  \\  /  \\  /")
         print("   \U0001F332    \U0001F3E2")
-        command = input(f"{bcolors.WARNING}Enter a command (q to quit, i for inventory, e to equip item, enter to continue):{bcolors.ENDC}").strip()
+        command = input(f"{bcolors.WARNING}Enter a command (q to quit, i for inventory, e to equip item, h to eat, enter to continue):{bcolors.ENDC}").strip()
         if command == "q" or command == "quit":
             break
         if command == "i" or command == "inventory":
@@ -1497,6 +1540,11 @@ def main():
             for i, item in enumerate(inventory):
                 print(f"{i+1}. {item}")
             equipItem()
+        if command == "e" or command == "eat":
+            for item in inventory:
+                if inventory[item].satiation > 0:
+                    print(f"{item}: {inventory[item].quantity}")
+            eatItem()
         #create location handler and update location
         lochandler = getattr(Location, location)
         location = lochandler()
