@@ -29,8 +29,7 @@ suburbsBathroomCounter = random.randint(1, 3)
 inventory = {}
 equippedArmor = {}
 health = 500
-hygiene = hunger = 100
-sleep = -50
+hygiene = hunger = sleep = 100
 hygieneTick = hungerTick = sleepTick = healthTick = 0
 days = 0
 hours = 6
@@ -1434,7 +1433,7 @@ def eatItem():
 #                               Main Game Loop                                  #
 #-------------------------------------------------------------------------------#
 def main():
-    global equippedWeapon, equippedArmor, inventory, days, hours, minutes, hygiene, hygieneTick, sleep, sleepTick, hunger, hungerTick
+    global equippedWeapon, equippedArmor, inventory, days, hours, minutes, hygiene, hygieneTick, sleep, sleepTick, hunger, hungerTick, health, healthTick
     location = "base"
     twelveHourClock = "AM"
     #equippedWeapon = Item("DEBUG WEAPON", 2, 9999, "Slash", 0)
@@ -1467,6 +1466,9 @@ def main():
             #every 5 minutes sleep ticks down by 1, every 8 hours the stat goes down by 100
             hunger -= math.floor(hungerTick / 5)
             hungerTick = hungerTick % 5
+        if healthTick >= 10 and health < 500:
+            health += math.floor(healthTick / 10)
+            healthTick = healthTick % 10
 
         if hygiene >= 75:
             print("You are pristine")
@@ -1519,6 +1521,7 @@ def main():
         print(f"hygiene: {hygiene}")
         print(f"sleep: {sleep}")
         print(f"hunger: {hunger}")
+        print(f"health: {health}")
         
         print(f"Days survived: {days}")
         print("   \U0001F683    \U0001F3E5")
