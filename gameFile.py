@@ -29,8 +29,9 @@ suburbsBathroomCounter = random.randint(1, 3)
 inventory = {}
 equippedArmor = {}
 health = 500
-hygiene = hunger = sleep = 100
-hygieneTick = hungerTick = sleepTick = healthTick = 0
+hygiene = hunger = sleep = happiness = stress = 100
+hygieneTick = hungerTick = sleepTick = healthTick = happinessTick = stressTick = 0
+hungerMult = hygieneMult = sleepMult = happinessMult = stressMult = 1
 days = 0
 hours = 6
 minutes = 0
@@ -1394,6 +1395,76 @@ class Location:
 #-------------------------------------------------------------------------------#
 #                               Maintaining Needs                               #
 #-------------------------------------------------------------------------------#
+def printNeeds():
+    global hygine, sleep, hunger
+    if hygiene >= 75:
+        print("You are pristine")
+    elif hygiene >= 50:
+        print("You are clean")
+    elif hygiene >= 25:
+        print("You are somewhat clean")
+    elif hygiene >= -25:
+        print("You are neither clean or unclean")
+    elif hygiene >= -50:
+        print("You are unclean")
+    elif hygiene >= -75:
+        print("You are dirty")
+    else:
+        print("You are filthy")
+
+    if sleep >= 75:
+        print("You are wide awake")
+    elif sleep >= 50:
+        print("You are alert")
+    elif sleep >= 25:
+        print("You are not tired")
+    elif sleep >= -25:
+        print("You are neither tired or untired")
+    elif sleep >= -50:
+        print("You are tired")
+    elif sleep >= -75:
+        print("You are exhausted")
+    else:
+        print("You are about to pass out")
+
+    if hunger >= 75:
+        print("You are full")
+        healthTick += 10
+    elif hunger >= 50:
+        print("You are well fed")
+        healthTick += 5
+    elif hunger >= 25:
+        print("You are not hungery")
+        healthTick += 1
+    elif hunger >= -25:
+        print("You are neither hungery or not hungery")
+    elif hunger >= -50:
+        print("You are hungery")
+    elif hunger >= -75:
+        print("You are ravenous")
+    else:
+        print("You are starving")
+
+def changeNeeds():
+    global hygine, hygieneTick, hygieneMult, sleep, sleepTick, hunger, hungerTick, hungerMult, health, healthTick, stress, happiness
+    hungerMult = (hunger/hunger) * (1 + abs(hunger/100))
+    hygieneMult = (hygiene/hygiene) * (1 + abs(hygiene/100))
+    if hygieneTick >= 15 and hygiene > -100:
+        #every 15 minutes hygiene ticks down by 1, every 24 hours the stat goes down by 100
+        hygiene -= math.floor(hygieneTick / 15)
+        hygieneTick = hygieneTick % 15
+    if sleepTick >= 10 and sleep > -100:
+        #every 10 minutes sleep ticks down by 1, every 16 hours the stat goes down by 100
+        sleep -= math.floor(sleepTick / 10)
+        sleepTick = sleepTick % 15
+    if hungerTick >= 5 and hunger > -100:
+        #every 5 minutes sleep ticks down by 1, every 8 hours the stat goes down by 100
+        hunger -= math.floor(hungerTick / 5)
+        hungerTick = hungerTick % 5
+    if healthTick >= 10 and health < 500:
+        health += math.floor(healthTick / 10)
+        healthTick = healthTick % 10
+
 def showering():
     global minutes, hygiene
     print(f"{bcolors.OKBLUE}You enter the shower{bcolors.ENDC}")
@@ -1430,94 +1501,43 @@ def eatItem():
         print("You are too full to eat.")
 
 #-------------------------------------------------------------------------------#
+#                               Time Manager                                    #
+#-------------------------------------------------------------------------------#
+def timePassing():
+    twelveHourClock = "am"
+    if minutes >= 60:
+            hours += minutes // 60  
+            minutes = minutes % 60 
+    if hours >= 24:
+        days += hours // 24 
+        hours = hours % 24 
+
+#-------------------------------------------------------------------------------#
 #                               Main Game Loop                                  #
 #-------------------------------------------------------------------------------#
 def main():
     global equippedWeapon, equippedArmor, inventory, days, hours, minutes, hygiene, hygieneTick, sleep, sleepTick, hunger, hungerTick, health, healthTick
     location = "base"
-    twelveHourClock = "AM"
     #equippedWeapon = Item("DEBUG WEAPON", 2, 9999, "Slash", 0)
     print(f"{bcolors.OKBLUE}It's the zombie apocalypse, you are low on food. You will need to venture outside soon.{bcolors.ENDC}")    
     while True:
         if health <= 0:
             print("You die")
             break
-        if minutes >= 60:
-            hours += minutes // 60  
-            minutes = minutes % 60 
-        if hours >= 24:
-            days += hours // 24 
-            hours = hours % 24 
 
         if minutes < 10:
             print(f"Time is: {hours}:0{minutes}")
         else:
             print(f"Time is: {hours}:{minutes}")
 
-        if hygieneTick >= 15 and hygiene > -100:
-            #every 15 minutes hygiene ticks down by 1, every 24 hours the stat goes down by 100
-            hygiene -= math.floor(hygieneTick / 15)
-            hygieneTick = hygieneTick % 15
-        if sleepTick >= 10 and sleep > -100:
-            #every 10 minutes sleep ticks down by 1, every 16 hours the stat goes down by 100
-            sleep -= math.floor(sleepTick / 10)
-            sleepTick = sleepTick % 15
-        if hungerTick >= 5 and hunger > -100:
-            #every 5 minutes sleep ticks down by 1, every 8 hours the stat goes down by 100
-            hunger -= math.floor(hungerTick / 5)
-            hungerTick = hungerTick % 5
-        if healthTick >= 10 and health < 500:
-            health += math.floor(healthTick / 10)
-            healthTick = healthTick % 10
+        #turns minutes into hours and hours into days
+        timePassing()
 
-        if hygiene >= 75:
-            print("You are pristine")
-        elif hygiene >= 50:
-            print("You are clean")
-        elif hygiene >= 25:
-            print("You are somewhat clean")
-        elif hygiene >= -25:
-            print("You are neither clean or unclean")
-        elif hygiene >= -50:
-            print("You are unclean")
-        elif hygiene >= -75:
-            print("You are dirty")
-        else:
-            print("You are filthy")
+        #down ticks all needs
+        changeNeeds()
 
-        if sleep >= 75:
-            print("You are wide awake")
-        elif sleep >= 50:
-            print("You are alert")
-        elif sleep >= 25:
-            print("You are not tired")
-        elif sleep >= -25:
-            print("You are neither tired or untired")
-        elif sleep >= -50:
-            print("You are tired")
-        elif sleep >= -75:
-            print("You are exhausted")
-        else:
-            print("You are about to pass out")
-
-        if hunger >= 75:
-            print("You are full")
-            healthTick += 10
-        elif hunger >= 50:
-            print("You are well fed")
-            healthTick += 5
-        elif hunger >= 25:
-            print("You are not hungery")
-            healthTick += 1
-        elif hunger >= -25:
-            print("You are neither hungery or not hungery")
-        elif hunger >= -50:
-            print("You are hungery")
-        elif hunger >= -75:
-            print("You are ravenous")
-        else:
-            print("You are starving")
-
+        #prints out the values of needs
+        printNeeds()
         print(f"hygiene: {hygiene}")
         print(f"sleep: {sleep}")
         print(f"hunger: {hunger}")
